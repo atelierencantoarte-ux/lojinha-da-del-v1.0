@@ -1,0 +1,27 @@
+{
+  "name": "lojinha-da-del",
+  "version": "2.0.0",
+  "description": "Painel independente de produção do Ateliê Encanto e Lar. HTML, CSS e JavaScript; SDK Supabase empacotado para o navegador. Interface em português e prazos no fuso de Brasília (America/Sao_Paulo).",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build:sdk": "esbuild src/supabase-sdk.js --bundle --platform=browser --format=iife --global-name=DelSupabaseSDK --minify --outfile=js/vendor/supabase.js",
+    "serve": "python -m http.server 8000"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "supabase": "^3.8.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  }
+}

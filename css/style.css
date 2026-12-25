@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 .date-line::first-letter{text-transform:uppercase}
+
+.cloud-panel{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px;padding:16px 20px;background:#edf2e9;border-color:#d9e4d5}.cloud-panel p{font-size:.85rem;color:var(--muted)}.cloud-panel label{font-size:.85rem;color:var(--muted)}.cloud-fields{display:grid;gap:12px;margin-top:18px}.cloud-fields label{font-size:.85rem;color:var(--muted)}.cloud-fields input{display:block;margin-top:4px}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.cloud-panel .hero-actions{flex-wrap:wrap}

@@ -1,52 +1,66 @@
-# Lojinha da Del — v1.0
-Painel independente de produção do Ateliê Encanto e Lar. HTML, CSS e JavaScript puro, sem dependências, sem necessidade de build. Interface em português e prazos no fuso de Brasília (America/Sao_Paulo).
+# Lojinha da Del — versão 2.0 (preparação, ainda não publicada)
+Painel HTML/CSS/JS do Ateliê Encanto e Lar com dois modos: demonstração local da v1 e acesso autenticado à base privada do Supabase. **A sincronização Shopee ainda está desativada.** O ZIP foi preparado a partir da v1 entregue anteriormente, sem alterar o GitHub nem o banco hospedado.
 
-**Atenção:** esta versão não se conecta à Shopee. Contém 9 pedidos fictícios, identificados por “Exemplo”, e um cadastro manual. Marcar “Enviado” não altera a Shopee, não imprime etiquetas nem confirma entrega ao comprador.
+## Antes de integrar
+A URL e a publishable key públicas estão em `js/supabase-config.js`. Não são segredos. O SDK oficial está empacotado em `js/vendor/supabase.js`; o navegador não precisa de Node nem CDN. O front-end estático não lê `.env`; esse arquivo é exclusivo de ferramentas de desenvolvimento e futuro backend. `.gitignore` exclui segredos e backups. Nunca coloque senha do banco, secret/service-role key, tokens Shopee, documentos ou dados dos clientes no Git.
 
-## Como testar
-1. Descompacte o ZIP em uma pasta.
-2. Abra `index.html` no Chrome ou Edge. Para evitar peculiaridades de armazenamento em URLs file://, prefira um servidor local (por exemplo, na pasta descompactada, execute `python -m http.server 8000` e abra http://localhost:8000).
-3. A primeira abertura cria pedidos de exemplo com prazos relativos ao dia da instalação; as próximas aberturas recuperam o estado salvo.
-4. Marque Produção. O pedido passa para a seção Produção concluída, e as peças são removidas do consolidado. Marque Embalagem e depois Envio.
-5. Desmarque uma etapa para corrigir. Todas as etapas posteriores também serão desmarcadas.
-6. Use filtros por texto, prioridade e etapa. Os indicadores e o consolidado são gerais, não são afetados pelos filtros.
-7. Em Dados e integração, use Exportar backup para preservar os dados e Importar backup para restaurá-los. A importação substitui o estado, exige confirmação e valida o formato.
-8. Para começar sem dados de demonstração, clique em Limpar dados; depois, Novo pedido permite incluir o código, a data-limite de postagem, os produtos, cores e quantidades. Não use nomes, endereços ou documentos dos compradores.
+Use este painel somente para demonstração no GitHub Pages; confirme a adequação dos termos ou migre para hospedagem privada para operação comercial. O login e RLS devem ser testados antes de qualquer uso de dados reais.
 
-O prazo usado é a data-limite de postagem, não a previsão de entrega. As cores são: vencido (vermelho escuro), hoje (vermelho), amanhã (laranja), 2–3 dias (amarelo), 4+ dias (verde). Os pedidos pendentes são ordenados por data e depois por código; pedidos enviados ficam ao final da seção de concluídos.
+## Testar localmente no VS Code (Windows)
+1. Faça commit/backup do código atual, se houver alterações. Crie uma branch **local**:
+   ```powershell
+   git switch -c v2-supabase
+   ```
+2. Descompacte este ZIP e copie seu conteúdo para dentro da pasta clonada do projeto. Compare as diferenças; se tiver alterações próprias na v1, faça merge em vez de sobrescrever. Não apague a pasta `.git`.
+3. Instale as dependências fixadas:
+   ```powershell
+   npm ci
+   npm test
+   npm run build:sdk
+   npm run serve
+   ```
+   Se `python` não estiver no PATH, use `py -m http.server 8000`. Abra http://localhost:8000. Necessário Node 20+ para CLI; nenhum Docker necessário.
+4. O modo demonstração funciona sem conectar o banco. O modo nuvem requer as tabelas e um usuário autorizado. Não publique a branch antes da aprovação. A sessão usa sessionStorage (sobrevive à recarga na mesma aba; fecha com a aba).
 
-O consolidado agrupa as unidades ainda pendentes pelo nome e variação informados, ignorando diferenças de maiúsculas, acentos e espaços. Ele não explode kits em componentes: para isso, uma futura ficha de composição por SKU será necessária. As marcações são no nível do pedido inteiro, não da peça individual. A v1.0 usa datas, sem horários-limite de postagem.
-
-## Publicar demonstração no GitHub Pages
-O ZIP de distribuição possui a página na raiz. Na versão hospedada internamente, a mesma página está em `dist/`.
-1. Crie conta em https://github.com e um repositório, por exemplo `lojinha-da-del`. Para Pages gratuito, o repositório deve ser público.
-2. Descompacte o ZIP e envie os arquivos **de dentro da pasta**, incluindo `index.html`, `.nojekyll`, `css/`, `js/`, `README.md`, `INTEGRACAO_SHOPEE.md` e `tests/` para a raiz do repositório.
-3. Abra Settings → Pages → Build and deployment. Escolha Deploy from a branch, branch `main` e pasta `/(root)`. Salve.
-4. Aguarde a publicação e abra o endereço mostrado pelo GitHub (tipicamente https://SEU-USUARIO.github.io/lojinha-da-del/).
-5. A cada atualização, envie os arquivos alterados à branch `main`. Faça backup antes de atualizar versões.
-
-Documentação: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-
-**Limites de hospedagem:** Pages hospeda apenas arquivos estáticos, e normalmente o conteúdo publicado é público. Os termos restringem usos comerciais como lojas online e SaaS comercial. Use Pages para a demonstração com dados fictícios; para operação real interna, confirme a adequação com GitHub Support ou hospede em um serviço privado adequado ao negócio. Não faça commit de dados reais, backups, credenciais ou chaves. https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
-
-## Arquivos (distribuição)
-- `index.html`: layout e controles.
-- `css/style.css`: paleta off-white, rosé, sálvia, fendi, mocha; layout responsivo.
-- `js/model.js`: validação do modelo, prioridades, etapas, métricas, consolidação.
-- `js/app.js`: renderização, eventos, persistência local, cadastro e backups.
-- `js/shopee.js`: fronteira desativada da futura integração. Não faz chamadas de rede.
-- `INTEGRACAO_SHOPEE.md`: roteiro e contrato proposto para backend autorizado.
-- `tests/model.test.cjs`: testes unitários.
-- `.nojekyll`: publicação estática sem Jekyll.
-
-## Testes
-Node.js 18+ opcional, somente para os testes:
-```bash
-node --test tests/model.test.cjs
+## Supabase CLI — prepare a autenticação sem aplicar mudanças
+A CLI está em devDependencies e foi inicializada na cópia local. Versão usada: 3.8.0. Há uma migração nova em `supabase/migrations/` (não aplicada). Execute no seu próprio terminal:
+```powershell
+npx supabase --version
+npx supabase login
+npx supabase link --project-ref lpwqgthylapbqgettaod
+npx supabase migration list --remote
+npx supabase db push --dry-run --remote
 ```
-Esta aplicação usa caminhos relativos e não tem bibliotecas externas.
+Login abre autorização oficial. Se a CLI pedir a senha do banco, preencha apenas no prompt seguro do terminal. Não cole segredos em chat e não inclua senha na linha de comando. Se a opção `--remote` não for reconhecida, confira a versão: esta documentação visa a CLI v3. Pare se a lista indicar migrações existentes ou discrepâncias. Envie somente a saída de dry-run sem segredos para revisão. **Não execute o push efetivo ainda.** Se existirem tabelas ou histórico no remoto, é preciso avaliar o baseline, sem executar db pull que escreva histórico sem aprovação.
 
-## Persistência e segurança
-A chave do localStorage é `lojinha-da-del:v1`. Os dados ficam no navegador e na origem (domínio, protocolo, porta) onde foram inseridos. Eles não sincronizam entre computadores, sessões privadas, domínios ou perfis de navegador. Limpar os dados do site pode apagá-los; exporte backups regularmente. Não abra uma cópia diferente esperando encontrar o mesmo estado. O armazenamento local não é criptografado nem substitui autenticação ou banco de dados. Use um perfil de navegador protegido, não cadastre informações pessoais de compradores e nunca coloque credenciais nesta aplicação.
+O plugin oficial para agentes de código pode ser instalado no próprio VS Code/Codex, se o agente suportar:
+```powershell
+npx plugins add supabase-community/supabase-plugin --yes
+```
+Reabra/recarregue o agente conforme as instruções do instalador. A primeira chamada MCP pode abrir o login oficial Supabase. A instalação no terminal de outro computador não conecta automaticamente esta conversa. A opção de conector Supabase do ChatGPT pode permitir inspeção remota com autorização, sem copiar chaves.
 
-A sincronização de pedidos e de status reais, autenticação, banco compartilhado e execução automática duas vezes ao dia ficam para a próxima versão. Veja INTEGRACAO_SHOPEE.md.
+## Revisão da migração (aguardando OK)
+O SQL cria seis tabelas, índices, RLS e duas funções RPC com validação de identidade/membro. Os papéis anônimos não têm leitura nem escrita. O usuário autenticado só lê registros da loja a que pertence. As alterações via RPC criam histórico atomicamente. O SQL não apaga dados existentes, não cria usuário, nem instala cron, nem concede acesso público, nem chama a Shopee. Se já existirem objetos com os mesmos nomes, a transação falha, não os sobrescreve.
+
+Após aprovação separada e verificação de que não há conflito:
+```powershell
+npx supabase db push --dry-run --remote
+# Somente após autorização:
+npx supabase db push --yes --remote
+```
+Depois, criar um usuário autorizado no painel Authentication → Users e vincular seu UUID à loja conforme `scripts/bootstrap-store.sql.example` (operação separada a aprovar). Crie uma senha forte no dashboard, não envie ao chat. Desabilite cadastro público após revisar as configurações de Auth. `supabase/config.jsonc` contém configuração local inicial, com signup global desabilitado; **não execute config push às cegas**: o arquivo possui defaults locais e precisa ser reconciliado com o projeto hospedado antes de empurrar qualquer alteração de Auth, URLs ou outras opções.
+
+## Teste privado e próximos passos
+- Acesse pela interface; entre com o usuário de teste autorizado.
+- Cadastre um pedido fictício e marque suas etapas, abra outra sessão autenticada para conferir a atualização e verifique que uma conta não vinculada não tem acesso. A atualização do painel ocorre a cada minuto e manualmente; não chama a API Shopee. Nenhum pedido local é migrado automaticamente. Exportação/importação e reset do modo demonstração ficam bloqueados no modo nuvem. Sem tabelas/usuário, a interface informa erro ou falta de vinculação, não simula sucesso.
+- O histórico no banco é separado do andamento da Shopee. A versão atual não possui CRUD de usuários na interface, edição de cadastro de pedido ou importação em lote; tudo isso pode ser planejado posteriormente.
+- Ao receber autorização da Shopee, desenvolver função server-side, armazenamento de segredos, leitura sem dados pessoais, sincronização e agendamento; nenhuma função de rede foi criada para a Shopee.
+- A conexão real com Supabase e o deploy serão feitos somente após autorização. Testes incluídos usam PostgreSQL embarcado com identidade Supabase simulada, não acessam o servidor remoto.
+
+## Documentação
+- CLI: https://supabase.com/docs/guides/local-development/cli/getting-started
+- Migrações e CLI v3: https://supabase.com/docs/guides/local-development/cli/migrating-to-v3
+- Auth: https://supabase.com/docs/guides/auth
+- RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Plugin: https://supabase.com/docs/guides/ai-tools/plugins
+- Chaves: https://supabase.com/docs/guides/getting-started/api-keys

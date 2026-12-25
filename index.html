@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/model.js"></script>
 <script defer src="js/shopee.js"></script>
+<script defer src="js/vendor/supabase.js"></script>
+<script defer src="js/supabase-config.js"></script>
+<script defer src="js/cloud.js"></script>
 <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -21,10 +24,15 @@
     <nav aria-label="Navegação principal">
       <a href="#pedidos" class="nav-active">Pedidos</a><a href="#pecas">Peças</a><a href="#concluidos">Concluídos</a><a href="#historico">Histórico</a>
     </nav>
-    <div class="connection"><span class="status-dot"></span><span>Modo local<small>Shopee não conectada</small></span></div>
+    <div class="connection"><span class="status-dot"></span><span><span id="connection-mode">Modo local</span><small>Shopee não conectada</small></span></div>
   </div>
 </header>
 <main id="inicio" class="shell">
+  <section class="panel cloud-panel" aria-label="Conexão com o banco">
+    <div><h2 id="cloud-title">Demonstração local</h2><p id="cloud-description">Entre para acessar a base privada. A demonstração não é enviada ao banco.</p></div>
+    <label id="store-wrap" hidden>Loja<select id="cloud-store"></select></label>
+    <div class="hero-actions"><button class="btn secondary" id="cloud-refresh" hidden>Atualizar dados</button><button class="btn primary" id="cloud-login">Entrar na nuvem</button><button class="btn secondary" id="cloud-logout" hidden>Sair</button></div>
+  </section>
   <section class="hero">
     <div><p class="date-line" id="today"></p><h1>Painel de produção<span>.</span></h1><p>Organize as peças e acompanhe os prazos de envio.</p></div>
     <div class="hero-actions"><a class="btn secondary" id="shopee-link" target="_blank" rel="noopener noreferrer">Abrir Shopee</a><button class="btn primary" id="add-order">+ Novo pedido</button></div>
@@ -68,8 +76,16 @@
     <div><h2>Dados e integração</h2><p id="data-info">Dados salvos neste navegador. A API da Shopee está desativada.</p><p id="storage-status" class="storage-status" role="status"></p></div>
     <div class="data-actions"><button id="backup-export" class="btn secondary small">Exportar backup</button><button id="backup-import" class="btn secondary small">Importar backup</button><button id="reset-demo" class="btn secondary small">Restaurar demonstração</button><button id="clear-data" class="btn danger small">Limpar dados</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>
   </section>
-  <footer>Lojinha da Del · Versão 1.0 <span>Armazenamento local · Sem sincronização automática</span></footer>
+  <footer>Lojinha da Del · Versão 2.0 <span id="footer-mode">Armazenamento local · Shopee não conectada</span></footer>
 </main>
+<dialog id="cloud-dialog">
+  <form id="cloud-form">
+    <div class="dialog-header"><div><h2>Entrar na Lojinha da Del</h2><p>Acesso exclusivo a usuários autorizados no Supabase.</p></div><button type="button" class="close-button" id="cloud-close" aria-label="Fechar">×</button></div>
+    <div class="cloud-fields"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="password" type="password" required autocomplete="current-password"></label></div>
+    <p id="cloud-error" role="alert" class="form-error"></p>
+    <div class="modal-actions"><button type="submit" class="btn primary" id="cloud-submit">Entrar</button></div>
+  </form>
+</dialog>
 <dialog id="order-dialog">
   <form id="order-form">
     <div class="dialog-header"><div><h2>Novo pedido</h2><p>Cadastro manual, sem alteração na Shopee.</p></div><button class="close-button" type="button" id="close-dialog" aria-label="Fechar">×</button></div>

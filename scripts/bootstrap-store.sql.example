@@ -1,0 +1,10 @@
+-- NÃO faz parte das migrações. Execute apenas após a aprovação do usuário.
+-- 1. Criar o usuário autorizado em Authentication > Users no dashboard Supabase.
+-- 2. Substituir USER_UUID pelo UUID desse usuário (não é a senha).
+-- 3. Executar no SQL Editor somente uma vez (repetir criaria uma outra loja).
+begin;
+with store as (
+  insert into public.stores(name) values ('Ateliê Encanto e Lar') returning id
+) insert into public.store_members(store_id, user_id, role)
+  select id,'USER_UUID'::uuid,'owner' from store;
+commit;
