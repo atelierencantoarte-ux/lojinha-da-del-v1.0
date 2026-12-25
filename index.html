@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf7f2">
+<meta name="description" content="Painel local de produção do Ateliê Encanto e Lar.">
+<title>Lojinha da Del | Painel de produção</title>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/model.js"></script>
+<script defer src="js/shopee.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="#inicio" aria-label="Lojinha da Del, início">
+      <span class="brand-mark" aria-hidden="true">✿</span>
+      <span><strong>Lojinha da Del</strong><small>ATELIÊ ENCANTO E LAR</small></span>
+    </a>
+    <nav aria-label="Navegação principal">
+      <a href="#pedidos" class="nav-active">Pedidos</a><a href="#pecas">Peças</a><a href="#concluidos">Concluídos</a><a href="#historico">Histórico</a>
+    </nav>
+    <div class="connection"><span class="status-dot"></span><span>Modo local<small>Shopee não conectada</small></span></div>
+  </div>
+</header>
+<main id="inicio" class="shell">
+  <section class="hero">
+    <div><p class="date-line" id="today"></p><h1>Painel de produção<span>.</span></h1><p>Organize as peças e acompanhe os prazos de envio.</p></div>
+    <div class="hero-actions"><a class="btn secondary" id="shopee-link" target="_blank" rel="noopener noreferrer">Abrir Shopee</a><button class="btn primary" id="add-order">+ Novo pedido</button></div>
+  </section>
+  <section class="metric-grid" aria-label="Resumo dos pedidos">
+    <article class="metric"><span class="metric-label">A produzir</span><strong id="metric-pending">0</strong><span id="metric-pieces" class="metric-note">0 peças pendentes</span><span class="metric-icon pink" aria-hidden="true">✦</span></article>
+    <article class="metric"><span class="metric-label">Urgentes</span><strong id="metric-urgent">0</strong><span class="metric-note">Vencidos ou até amanhã</span><span class="metric-icon red" aria-hidden="true">!</span></article>
+    <article class="metric"><span class="metric-label">Prontos para despacho</span><strong id="metric-ready">0</strong><span class="metric-note">Produzidos ou embalados</span><span class="metric-icon gold" aria-hidden="true">▣</span></article>
+    <article class="metric"><span class="metric-label">Enviados</span><strong id="metric-sent">0</strong><span class="metric-note">Marcados neste painel</span><span class="metric-icon green" aria-hidden="true">✓</span></article>
+  </section>
+  <div class="filters panel" aria-label="Filtros dos pedidos">
+    <label class="search-wrap"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Buscar pedido, produto ou cor..." aria-label="Buscar pedido, produto ou cor"></label>
+    <label class="filter-item">Prioridade<select id="priority-filter"><option value="all">Todas</option><option value="overdue">Vencidos</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="soon">Em 2–3 dias</option><option value="later">Em 4+ dias</option></select></label>
+    <label class="filter-item">Etapa<select id="stage-filter"><option value="all">Todas</option><option value="0">A produzir</option><option value="1">Produzido</option><option value="2">Embalado</option><option value="3">Enviado</option></select></label>
+    <button class="btn text-btn" id="clear-filters">Limpar filtros</button>
+  </div>
+  <div class="work-grid">
+    <section class="panel orders-panel" id="pedidos">
+      <div class="panel-heading"><div><h2>Fila de produção <span class="count" id="queue-count">0</span></h2><p>Ordenada pelo menor prazo de postagem</p></div><span class="sort-label">Prazo mais próximo primeiro</span></div>
+      <div class="table-scroll"><table class="orders-table"><thead><tr><th scope="col">Pedido / peças</th><th scope="col">Prazo de envio</th><th scope="col">Etapas</th></tr></thead><tbody id="queue-body"></tbody></table></div>
+      <div id="queue-empty" class="empty" hidden></div>
+      <div class="legend"><span><i class="legend-dot overdue"></i> Vencido</span><span><i class="legend-dot today"></i> Hoje</span><span><i class="legend-dot tomorrow"></i> Amanhã</span><span><i class="legend-dot soon"></i> 2–3 dias</span><span><i class="legend-dot later"></i> 4+ dias</span></div>
+    </section>
+    <aside class="panel pieces-panel" id="pecas">
+      <div class="panel-heading"><div><h2>Peças a produzir</h2><p>Consolidado de pedidos pendentes</p></div><span class="section-icon" aria-hidden="true">✿</span></div>
+      <div class="pieces-total"><span>Unidades restantes</span><strong id="pieces-total">0</strong></div>
+      <div id="pieces-list" class="pieces-list"></div>
+      <p class="side-note">Produtos agrupados por nome e variação, pelo prazo mais urgente.</p>
+    </aside>
+  </div>
+  <section class="panel complete-panel" id="concluidos">
+    <div class="panel-heading"><div><h2><span class="check-bubble" aria-hidden="true">✓</span> Produção concluída <span class="count" id="complete-count">0</span></h2><p>Marque embalagem e envio. Desmarque uma etapa para corrigir.</p></div><span class="subtle-tag">Acompanhamento do despacho</span></div>
+    <div class="table-scroll"><table class="orders-table"><thead><tr><th scope="col">Pedido / peças</th><th scope="col">Prazo de envio</th><th scope="col">Etapas</th></tr></thead><tbody id="complete-body"></tbody></table></div>
+    <div id="complete-empty" class="empty" hidden></div>
+  </section>
+  <section class="panel history-panel" id="historico">
+    <div class="panel-heading"><div><h2>Histórico de atividade</h2><p>Registro local das alterações de etapas e pedidos</p></div><button id="toggle-history" class="btn secondary small" aria-expanded="false">Ver histórico completo</button></div>
+    <div id="history-list" class="history-list"></div>
+  </section>
+  <section class="panel local-panel">
+    <div><h2>Dados e integração</h2><p id="data-info">Dados salvos neste navegador. A API da Shopee está desativada.</p><p id="storage-status" class="storage-status" role="status"></p></div>
+    <div class="data-actions"><button id="backup-export" class="btn secondary small">Exportar backup</button><button id="backup-import" class="btn secondary small">Importar backup</button><button id="reset-demo" class="btn secondary small">Restaurar demonstração</button><button id="clear-data" class="btn danger small">Limpar dados</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>
+  </section>
+  <footer>Lojinha da Del · Versão 1.0 <span>Armazenamento local · Sem sincronização automática</span></footer>
+</main>
+<dialog id="order-dialog">
+  <form id="order-form">
+    <div class="dialog-header"><div><h2>Novo pedido</h2><p>Cadastro manual, sem alteração na Shopee.</p></div><button class="close-button" type="button" id="close-dialog" aria-label="Fechar">×</button></div>
+    <div class="form-grid"><label>Código do pedido<input name="orderId" required maxlength="80" placeholder="Ex.: 261225ABC"></label><label>Prazo de postagem<input type="date" name="deadline" required></label></div>
+    <h3>Peças do pedido</h3><div id="item-list"></div>
+    <button type="button" id="add-item" class="btn secondary small">+ Adicionar peça</button>
+    <p id="form-error" class="form-error" role="alert"></p>
+    <div class="modal-actions"><button type="button" id="cancel-dialog" class="btn secondary">Cancelar</button><button type="submit" class="btn primary">Salvar pedido</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+<noscript><p>Ative o JavaScript para usar o painel.</p></noscript>
+</body>
+</html>
